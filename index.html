@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eSolution — CRM & Sales Ops</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #060810;
+    --surface: #0d1120;
+    --surface2: #131829;
+    --border: #1e2540;
+    --border2: #252d48;
+    --es-blue: #2563ff;
+    --es-cyan: #06d6f5;
+    --es-green: #00c896;
+    --es-amber: #f5a623;
+    --es-red: #ff3d5a;
+    --es-purple: #8b5cf6;
+    --text: #eef0f8;
+    --text2: #7a85a8;
+    --text3: #363f5e;
+    --gold: #fbbf24;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #080d1e 0%, #0a1028 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 48px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--es-blue) 0%, var(--es-cyan) 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: white;
+    letter-spacing: -1px;
+  }
+
+  .brand-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .brand-text p {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    margin-top: 1px;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .meta-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+    letter-spacing: 0.5px;
+  }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    gap: 2px;
+    padding: 0 48px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 14px 22px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.3px;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--es-cyan); border-bottom-color: var(--es-cyan); }
+
+  /* VIEWS */
+  .view { display: none; padding: 40px 48px; max-width: 1400px; margin: 0 auto; }
+  .view.active { display: block; animation: fadeUp 0.3s ease both; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION HEADER */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .sec-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--es-cyan);
+    background: rgba(6,214,245,0.08);
+    border: 1px solid rgba(6,214,245,0.2);
+    padding: 4px 12px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .sec-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  /* =====================
+     PIPELINE STAGES
+  ===================== */
+  .funnel-wrap {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 44px;
+  }
+
+  .stage {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .stage::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .stage:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+  }
+
+  .stage-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+  }
+
+  .stage-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .stage-en {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stage-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .stage-items {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .stage-item {
+    font-size: 11px;
+    color: var(--text2);
+    padding: 5px 9px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 4px;
+    border-left: 2px solid var(--border2);
+    line-height: 1.4;
+  }
+
+  /* Stage themes */
+  .st-1::before { background: var(--es-blue); }
+  .st-1 .stage-name { color: #6b8fff; }
+  .st-1 .stage-item { border-color: rgba(37,99,255,0.4); }
+
+  .st-2::before { background: var(--es-cyan); }
+  .st-2 .stage-name { color: var(--es-cyan); }
+  .st-2 .stage-item { border-color: rgba(6,214,245,0.35); }
+
+  .st-3::before { background: var(--es-green); }
+  .st-3 .stage-name { color: var(--es-green); }
+  .st-3 .stage-item { border-color: rgba(0,200,150,0.35); }
+
+  .st-4::before { background: var(--es-amber); }
+  .st-4 .stage-name { color: var(--es-amber); }
+  .st-4 .stage-item { border-color: rgba(245,166,35,0.35); }
+
+  .st-5::before { background: var(--gold); }
+  .st-5 .stage-name { color: var(--gold); }
+  .st-5 .stage-item { border-color: rgba(251,191,36,0.35); }
+
+  .st-r::before { background: var(--es-red); }
+  .st-r .stage-name { color: var(--es-red); }
+  .st-r .stage-item { border-color: rgba(255,61,90,0.35); }
+
+  /* SPICED */
+  .spiced-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+
+  .spiced-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sp-letter {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    position: absolute;
+    right: 8px;
+    top: 2px;
+    opacity: 0.07;
+  }
+
+  .sp-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .sp-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .sp-fields { display: flex; flex-direction: column; gap: 4px; }
+  .sp-field { font-size: 11px; color: var(--text2); padding: 3px 7px; background: rgba(255,255,255,0.03); border-radius: 3px; }
+
+  /* =====================
+     ENTITIES
+  ===================== */
+  .entity-rel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+
+  .rel-chain {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .rel-node {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .rel-connector {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    padding: 0 4px;
+  }
+
+  .rel-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    margin-top: 3px;
+    text-align: center;
+  }
+
+  .rel-col { display: flex; flex-direction: column; align-items: center; }
+
+  .entities-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .entity-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .ent-head {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ent-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ent-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.05);
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .ent-fields { padding: 4px 18px 14px; }
+
+  .f-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    font-size: 12px;
+  }
+
+  .f-row:last-child { border-bottom: none; }
+  .f-name { color: var(--text); display: flex; align-items: center; gap: 5px; }
+  .f-type { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); }
+  .dot-req { width: 5px; height: 5px; border-radius: 50%; background: var(--es-cyan); flex-shrink: 0; }
+  .dot-opt { width: 5px; height: 5px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
+
+  /* =====================
+     JOURNEY
+  ===================== */
+  .journey {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .j-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+
+  .j-step:hover { border-color: var(--border2); }
+
+  .j-step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .j-step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .j-step-body {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.65;
+    margin-bottom: 14px;
+  }
+
+  .decision {
+    background: rgba(245,166,35,0.06);
+    border: 1px dashed rgba(245,166,35,0.35);
+    border-radius: 7px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+
+  .decision-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--es-amber);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .decision-paths {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .d-path {
+    padding: 10px 12px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .d-yes { border-color: var(--es-green); }
+  .d-yes .d-label { color: var(--es-green); font-size: 10px; font-family: 'DM Mono', monospace; margin-bottom: 3px; text-transform: uppercase; }
+  .d-no { border-color: var(--es-red); }
+  .d-no .d-label { color: var(--es-red); font-size: 10px; font-family: 'DM Mono', monospace; margin-bottom: 3px; text-transform: uppercase; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+  .chip.hi { background: rgba(6,214,245,0.08); border-color: rgba(6,214,245,0.25); color: var(--es-cyan); }
+  .chip.hi2 { background: rgba(0,200,150,0.08); border-color: rgba(0,200,150,0.25); color: var(--es-green); }
+
+  /* =====================
+     COMMERCIAL
+  ===================== */
+  .comm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .comm-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .comm-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .comm-body { padding: 20px; }
+
+  .flow-step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+
+  .flow-n {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .flow-c .f-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .flow-c .f-detail { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  /* SKU TABLE */
+  .sku-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .sku-tbl th {
+    text-align: left;
+    padding: 8px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sku-tbl td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    color: var(--text2);
+    vertical-align: middle;
+  }
+
+  .sku-tbl tr:last-child td { border-bottom: none; }
+  .sku-tbl .prod-name { color: var(--text); font-weight: 500; }
+
+  .threshold {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .t-low { background: rgba(0,200,150,0.1); color: var(--es-green); }
+  .t-med { background: rgba(245,166,35,0.1); color: var(--es-amber); }
+  .t-high { background: rgba(255,61,90,0.1); color: var(--es-red); }
+
+  /* Approval */
+  .approval-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .ap-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ap-flow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .ap-step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+  }
+
+  .ap-node {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .ap-text .title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .ap-text .detail { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .result-box {
+    padding: 12px 14px;
+    border-radius: 7px;
+    border: 1px solid;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .res-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  /* =====================
+     AUTOMATIONS
+  ===================== */
+  .auto-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .auto-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .auto-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .trigger-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .tb-when { background: rgba(139,92,246,0.15); color: #a78bfa; }
+  .tb-then { background: rgba(0,200,150,0.12); color: var(--es-green); }
+  .tb-if { background: rgba(245,166,35,0.12); color: var(--es-amber); }
+
+  .auto-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+
+  .auto-rules { display: flex; flex-direction: column; gap: 5px; }
+
+  .rule {
+    font-size: 12px;
+    color: var(--text2);
+    padding: 6px 9px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 4px;
+    display: flex;
+    gap: 7px;
+    align-items: flex-start;
+    line-height: 1.4;
+  }
+
+  .rule-icon { flex-shrink: 0; color: var(--text3); font-size: 12px; }
+
+  /* Tracking table */
+  .track-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .track-tbl th {
+    padding: 10px 16px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text2);
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .track-tbl td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    color: var(--text2);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .track-tbl tr:last-child td { border-bottom: none; }
+  .track-tbl .f { color: var(--text); font-weight: 500; }
+
+  /* Note */
+  .impl-note {
+    background: rgba(6,214,245,0.04);
+    border: 1px solid rgba(6,214,245,0.15);
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+    margin-top: 12px;
+  }
+
+  .impl-note strong { color: var(--es-cyan); }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .view { padding: 24px 20px; }
+    .header { padding: 18px 20px; }
+    .nav { padding: 0 20px; }
+    .funnel-wrap { grid-template-columns: 1fr 1fr; }
+    .spiced-grid { grid-template-columns: repeat(3, 1fr); }
+    .entities-grid { grid-template-columns: 1fr; }
+    .journey { grid-template-columns: 1fr; }
+    .comm-grid { grid-template-columns: 1fr; }
+    .auto-grid { grid-template-columns: 1fr 1fr; }
+    .ap-flow { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">eS</div>
+      <div class="brand-text">
+        <h1>eSolution Tecnologia</h1>
+        <p>CRM · SALES OPS · PIPELINE ARCHITECTURE</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="meta-pill" style="color:var(--es-cyan);border-color:rgba(6,214,245,0.25)">SPICED Adapted</span>
+      <span class="meta-pill" style="color:var(--text2);border-color:var(--border2)">Hotelaria · Resorts · Parques</span>
+    </div>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="tab active" onclick="show('pipeline')">① Funil & Etapas</div>
+  <div class="tab" onclick="show('entities')">② Entidades CRM</div>
+  <div class="tab" onclick="show('journey')">③ Jornada do Lead</div>
+  <div class="tab" onclick="show('commercial')">④ Proposta & Contrato</div>
+  <div class="tab" onclick="show('automation')">⑤ Automações & Rastreio</div>
+</nav>
+
+<!-- =====================
+     VIEW 1: PIPELINE
+===================== -->
+<div class="view active" id="view-pipeline">
+
+  <div class="sec-head">
+    <span class="sec-tag">01</span>
+    <span class="sec-title">Funil de Vendas — Etapas, Critérios & Ações</span>
+  </div>
+
+  <div class="funnel-wrap">
+
+    <div class="stage st-1">
+      <div class="stage-num">STAGE 01</div>
+      <div class="stage-name">Aberto</div>
+      <div class="stage-en">Open</div>
+      <div class="stage-desc">Lead qualificado entra no pipeline. Conta criada ou associada. BDR designado por regra de território ou vertical.</div>
+      <div class="stage-items">
+        <div class="stage-item">Associação automática por domínio de e-mail</div>
+        <div class="stage-item">Nova conta criada se inexistente</div>
+        <div class="stage-item">BDR atribuído por regra de segmento</div>
+        <div class="stage-item">Origem da campanha registrada (UTM)</div>
+        <div class="stage-item">SLA: notificação ao BDR em até 1h</div>
+      </div>
+    </div>
+
+    <div class="stage st-2">
+      <div class="stage-num">STAGE 02</div>
+      <div class="stage-name">Prospectando</div>
+      <div class="stage-en">Pursuing</div>
+      <div class="stage-desc">BDR iniciou cadência ativa. Qualificação SPICED em andamento. Primeiros toques registrados no histórico.</div>
+      <div class="stage-items">
+        <div class="stage-item">1ª tentativa de contato registrada</div>
+        <div class="stage-item">Sequência de cadência ativa</div>
+        <div class="stage-item">Preenchimento dos campos SPICED</div>
+        <div class="stage-item">SLA: 48h para 1ª tentativa de contato</div>
+        <div class="stage-item">Decisor mapeado (TI / GM / Diretor)</div>
+      </div>
+    </div>
+
+    <div class="stage st-3">
+      <div class="stage-num">STAGE 03</div>
+      <div class="stage-name">Engajando</div>
+      <div class="stage-en">Engaging</div>
+      <div class="stage-desc">Contato respondeu. Discovery ativo. Oportunidade criada na conta. Dor mapeada, solução sendo construída.</div>
+      <div class="stage-items">
+        <div class="stage-item">Oportunidade criada vinculada à conta</div>
+        <div class="stage-item">Reunião de discovery realizada</div>
+        <div class="stage-item">Pain & Impact documentados</div>
+        <div class="stage-item">Produto(s) elegíveis identificados</div>
+        <div class="stage-item">Champion e Economic Buyer mapeados</div>
+      </div>
+    </div>
+
+    <div class="stage st-r">
+      <div class="stage-num">STAGE —</div>
+      <div class="stage-name">Reciclado</div>
+      <div class="stage-en">Recycled</div>
+      <div class="stage-desc">Sem resposta após cadência completa ou perdeu prioridade. Entra em nurture. Pode reativar no futuro.</div>
+      <div class="stage-items">
+        <div class="stage-item">Motivo de reciclagem obrigatório</div>
+        <div class="stage-item">Data de reativação sugerida</div>
+        <div class="stage-item">Entra em sequência de nurture</div>
+        <div class="stage-item">Alerta automático de reativação</div>
+      </div>
+    </div>
+
+    <div class="stage st-5">
+      <div class="stage-num">STAGE 05</div>
+      <div class="stage-name">Convertido</div>
+      <div class="stage-en">Closed Won</div>
+      <div class="stage-desc">Contrato assinado. Oportunidade de renovação criada automaticamente. Passagem para Implantação/CS.</div>
+      <div class="stage-items">
+        <div class="stage-item">Contrato assinado (DocuSign)</div>
+        <div class="stage-item">Opp de renovação criada auto.</div>
+        <div class="stage-item">Handover para Implantação registrado</div>
+        <div class="stage-item">Opp de upsell pode ser aberta</div>
+        <div class="stage-item">Stage: Convertido / Closed Won</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SPICED -->
+  <div class="sec-head">
+    <span class="sec-tag">01B</span>
+    <span class="sec-title">Qualificação SPICED — Adaptado para Hospitalidade & Entretenimento</span>
+  </div>
+
+  <div class="spiced-grid">
+    <div class="spiced-card">
+      <div class="sp-letter" style="color:var(--es-blue)">S</div>
+      <div class="sp-label" style="color:var(--es-blue)">Situation</div>
+      <div class="sp-name">Situação</div>
+      <div class="sp-fields">
+        <div class="sp-field">Tipo de propriedade (hotel/resort/parque)</div>
+        <div class="sp-field">Nº de UHs / capacidade</div>
+        <div class="sp-field">Rede ou independente</div>
+        <div class="sp-field">Sistema atual (PMS/ERP vigente)</div>
+        <div class="sp-field">Contrato com concorrente (prazo)</div>
+        <div class="sp-field">Maturidade digital da operação</div>
+      </div>
+    </div>
+
+    <div class="spiced-card">
+      <div class="sp-letter" style="color:var(--es-cyan)">P</div>
+      <div class="sp-label" style="color:var(--es-cyan)">Pain</div>
+      <div class="sp-name">Dor</div>
+      <div class="sp-fields">
+        <div class="sp-field">Problema principal declarado</div>
+        <div class="sp-field">Perda de receita por ineficiência</div>
+        <div class="sp-field">Dificuldade de integração de sistemas</div>
+        <div class="sp-field">Baixa visibilidade de ocupação/BI</div>
+        <div class="sp-field">Problemas no check-in/checkout</div>
+      </div>
+    </div>
+
+    <div class="spiced-card">
+      <div class="sp-letter" style="color:var(--es-green)">I</div>
+      <div class="sp-label" style="color:var(--es-green)">Impact</div>
+      <div class="sp-name">Impacto</div>
+      <div class="sp-fields">
+        <div class="sp-field">Impacto em RevPAR / TRevPAR</div>
+        <div class="sp-field">Custo operacional atual</div>
+        <div class="sp-field">ROI esperado pelo cliente</div>
+        <div class="sp-field">Impacto na experiência do hóspede</div>
+        <div class="sp-field">KPIs que o cliente quer mover</div>
+      </div>
+    </div>
+
+    <div class="spiced-card">
+      <div class="sp-letter" style="color:var(--gold)">C</div>
+      <div class="sp-label" style="color:var(--gold)">Critical Event</div>
+      <div class="sp-name">Evento Crítico</div>
+      <div class="sp-fields">
+        <div class="sp-field">Abertura de nova propriedade</div>
+        <div class="sp-field">Alta temporada / Carnaval / Réveillon</div>
+        <div class="sp-field">Vencimento de contrato vigente</div>
+        <div class="sp-field">Budget aprovado (Q1/Q2)</div>
+        <div class="sp-field">Crise operacional forçando troca</div>
+      </div>
+    </div>
+
+    <div class="spiced-card">
+      <div class="sp-letter" style="color:var(--es-amber)">E</div>
+      <div class="sp-label" style="color:var(--es-amber)">Economic Buyer</div>
+      <div class="sp-name">Decisor Econômico</div>
+      <div class="sp-fields">
+        <div class="sp-field">Diretor Geral / GM</div>
+        <div class="sp-field">Diretor Financeiro (CFO)</div>
+        <div class="sp-field">Dono / Investidor (multipropr.)</div>
+        <div class="sp-field">Processo de aprovação de budget</div>
+        <div class="sp-field">Comitê de compra (rede hoteleira)</div>
+      </div>
+    </div>
+
+    <div class="spiced-card">
+      <div class="sp-letter" style="color:var(--es-purple)">D</div>
+      <div class="sp-label" style="color:var(--es-purple)">Decision</div>
+      <div class="sp-name">Processo Decisório</div>
+      <div class="sp-fields">
+        <div class="sp-field">Champion interno mapeado</div>
+        <div class="sp-field">Influenciadores (TI, Recepção, F&B)</div>
+        <div class="sp-field">Etapas de aprovação interna</div>
+        <div class="sp-field">Concorrentes em avaliação</div>
+        <div class="sp-field">Critérios de decisão do cliente</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- =====================
+     VIEW 2: ENTITIES
+===================== -->
+<div class="view" id="view-entities">
+
+  <div class="sec-head">
+    <span class="sec-tag">02</span>
+    <span class="sec-title">Entidades CRM — Hierarquia & Campos</span>
+  </div>
+
+  <div class="entity-rel" style="margin-bottom:28px">
+    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px">Hierarquia de Relacionamentos</div>
+    <div class="rel-chain">
+      <div class="rel-col">
+        <div class="rel-node" style="background:rgba(255,61,90,0.07);border-color:rgba(255,61,90,0.25);color:#ff6b80">📣 Campanha</div>
+        <div class="rel-label">origem</div>
+      </div>
+      <div class="rel-connector">──1:N──▶</div>
+      <div class="rel-col">
+        <div class="rel-node" style="background:rgba(37,99,255,0.07);border-color:rgba(37,99,255,0.3);color:#6b8fff">👤 Lead</div>
+        <div class="rel-label">prospecção</div>
+      </div>
+      <div class="rel-connector">──N:1──▶</div>
+      <div class="rel-col">
+        <div class="rel-node" style="background:rgba(0,200,150,0.07);border-color:rgba(0,200,150,0.25);color:var(--es-green)">🏨 Conta</div>
+        <div class="rel-label">propriedade/rede</div>
+      </div>
+      <div class="rel-connector">──1:N──▶</div>
+      <div class="rel-col">
+        <div class="rel-node" style="background:rgba(251,191,36,0.07);border-color:rgba(251,191,36,0.25);color:var(--gold)">🎯 Oportunidade</div>
+        <div class="rel-label">new/upsell/renew</div>
+      </div>
+      <div class="rel-connector">──1:N──▶</div>
+      <div class="rel-col">
+        <div class="rel-node" style="background:rgba(245,166,35,0.07);border-color:rgba(245,166,35,0.25);color:var(--es-amber)">📑 Proposta</div>
+        <div class="rel-label">versões/descontos</div>
+      </div>
+      <div class="rel-connector">──1:1──▶</div>
+      <div class="rel-col">
+        <div class="rel-node" style="background:rgba(6,214,245,0.07);border-color:rgba(6,214,245,0.25);color:var(--es-cyan)">📄 Contrato</div>
+        <div class="rel-label">+ opp renovação</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entities-grid">
+
+    <div class="entity-card">
+      <div class="ent-head" style="background:rgba(37,99,255,0.06);border-color:rgba(37,99,255,0.2)">
+        <div class="ent-name">👤 Lead</div>
+        <span class="ent-badge">Prospect</span>
+      </div>
+      <div class="ent-fields">
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Nome completo</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>E-mail corporativo</span><span class="f-type">email</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Cargo / Função</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Empresa / Propriedade</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Fonte do lead</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Campanha de origem</span><span class="f-type">FK: Campanha</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>UTM Source / Medium / Campaign</span><span class="f-type">text ×3</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Stage no funil</span><span class="f-type">enum stage</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>BDR responsável</span><span class="f-type">FK: Usuário</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Telefone / WhatsApp</span><span class="f-type">phone</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>LinkedIn URL</span><span class="f-type">url</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Segmento (Hotel/Resort/Parque)</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Motivo de reciclagem</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Data de reativação</span><span class="f-type">date</span></div>
+      </div>
+    </div>
+
+    <div class="entity-card">
+      <div class="ent-head" style="background:rgba(0,200,150,0.06);border-color:rgba(0,200,150,0.2)">
+        <div class="ent-name">🏨 Conta</div>
+        <span class="ent-badge">Propriedade / Rede</span>
+      </div>
+      <div class="ent-fields">
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Nome da propriedade/rede</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>CNPJ</span><span class="f-type">cnpj</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Domínio de e-mail</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Segmento</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Tipo (Hotel / Resort / Parque / Multi)</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Estado / Município</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Nº de UHs (Unidades Habitacionais)</span><span class="f-type">number</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>AE / AM responsável</span><span class="f-type">FK: Usuário</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Conta-mãe (rede hoteleira)</span><span class="f-type">FK: Conta</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Tier (A/B/C)</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Status (prospect/cliente/ex-cliente)</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Sistema atual do cliente</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Health score</span><span class="f-type">computed</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>NPS mais recente</span><span class="f-type">number</span></div>
+      </div>
+    </div>
+
+    <div class="entity-card">
+      <div class="ent-head" style="background:rgba(251,191,36,0.06);border-color:rgba(251,191,36,0.2)">
+        <div class="ent-name">🎯 Oportunidade</div>
+        <span class="ent-badge">Deal</span>
+      </div>
+      <div class="ent-fields">
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Nome da oportunidade</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Conta vinculada</span><span class="f-type">FK: Conta</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Tipo (New / Upsell / Renovação / Cross)</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Produtos de interesse</span><span class="f-type">list FK: SKU</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Valor estimado (MRR/ARR)</span><span class="f-type">currency</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Probabilidade de fechamento</span><span class="f-type">%</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Data prevista de fechamento</span><span class="f-type">date</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>AE responsável</span><span class="f-type">FK: Usuário</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Evento crítico (data)</span><span class="f-type">date</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Champion identificado</span><span class="f-type">FK: Contato</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Economic buyer</span><span class="f-type">FK: Contato</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Concorrentes em avaliação</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Motivo de perda</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Opp pai (renovação de)</span><span class="f-type">FK: Opp</span></div>
+      </div>
+    </div>
+
+    <div class="entity-card">
+      <div class="ent-head" style="background:rgba(245,166,35,0.06);border-color:rgba(245,166,35,0.2)">
+        <div class="ent-name">📑 Proposta / Orçamento</div>
+        <span class="ent-badge">Quote</span>
+      </div>
+      <div class="ent-fields">
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Oportunidade vinculada</span><span class="f-type">FK: Opp</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Versão (v1, v2…)</span><span class="f-type">number</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Status</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Data de validade</span><span class="f-type">date</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>SKUs incluídos</span><span class="f-type">list FK: SKU</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Valor bruto (tabela de preços)</span><span class="f-type">currency</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>% desconto solicitado</span><span class="f-type">%</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Valor líquido final</span><span class="f-type">currency</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Aprovador (se desconto)</span><span class="f-type">FK: Usuário</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Justificativa de desconto</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Status de aprovação</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Link do documento PDF</span><span class="f-type">url</span></div>
+      </div>
+    </div>
+
+    <div class="entity-card">
+      <div class="ent-head" style="background:rgba(6,214,245,0.06);border-color:rgba(6,214,245,0.2)">
+        <div class="ent-name">📄 Contrato</div>
+        <span class="ent-badge">Agreement</span>
+      </div>
+      <div class="ent-fields">
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Proposta de origem</span><span class="f-type">FK: Proposta</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Número do contrato</span><span class="f-type">auto-gerado</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Data de assinatura</span><span class="f-type">date</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Data de início (go-live)</span><span class="f-type">date</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Data de vencimento</span><span class="f-type">date</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Valor contratado (MRR/ARR)</span><span class="f-type">currency</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>SKUs contratados</span><span class="f-type">list FK: SKU</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Status (ativo/encerrado/em renovação)</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Nº de UHs / licenças contratadas</span><span class="f-type">number</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Link DocuSign / Clicksign</span><span class="f-type">url</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Opp de renovação gerada</span><span class="f-type">FK: Opp</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Responsável pela implantação</span><span class="f-type">FK: Usuário</span></div>
+      </div>
+    </div>
+
+    <div class="entity-card">
+      <div class="ent-head" style="background:rgba(255,61,90,0.06);border-color:rgba(255,61,90,0.2)">
+        <div class="ent-name">📣 Campanha</div>
+        <span class="ent-badge">Marketing Source</span>
+      </div>
+      <div class="ent-fields">
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Nome da campanha</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Canal</span><span class="f-type">enum</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>UTM Source / Medium / Campaign</span><span class="f-type">text ×3</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-req"></span>Data de início</span><span class="f-type">date</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Evento de origem (ex: WTM, FOHB)</span><span class="f-type">text</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Budget da campanha</span><span class="f-type">currency</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Leads gerados</span><span class="f-type">computed</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Pipeline gerado</span><span class="f-type">computed</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>Revenue atribuído</span><span class="f-type">computed</span></div>
+        <div class="f-row"><span class="f-name"><span class="dot-opt"></span>ROI da campanha</span><span class="f-type">computed</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- =====================
+     VIEW 3: JOURNEY
+===================== -->
+<div class="view" id="view-journey">
+
+  <div class="sec-head">
+    <span class="sec-tag">03</span>
+    <span class="sec-title">Jornada Completa do Lead — Do Primeiro Contato ao Contrato</span>
+  </div>
+
+  <div class="journey">
+
+    <div class="j-step">
+      <div class="j-step-num" style="color:var(--es-blue)">Passo 01 · Entrada</div>
+      <div class="j-step-title">Captura do Lead</div>
+      <div class="j-step-body">Lead entra via formulário de evento (FOHB, WTM, Equipotel), landing page de campanha, prospecção ativa do BDR, indicação de parceiro, ou importação de lista. Todos os dados de origem são capturados automaticamente.</div>
+      <div class="chips">
+        <span class="chip hi">UTM Source</span>
+        <span class="chip hi">UTM Campaign</span>
+        <span class="chip">Evento (FOHB, WTM)</span>
+        <span class="chip">Prospecção BDR</span>
+        <span class="chip">Indicação</span>
+        <span class="chip">Inbound (site)</span>
+      </div>
+    </div>
+
+    <div class="j-step">
+      <div class="j-step-num" style="color:var(--es-cyan)">Passo 02 · Atribuição</div>
+      <div class="j-step-title">Associação à Conta & Designação ao BDR</div>
+      <div class="j-step-body">Sistema verifica domínio do e-mail para associar à conta existente. Regras de território designam o BDR por segmento (hotel/resort/parque) e região geográfica.</div>
+      <div class="decision">
+        <div class="decision-label">⬡ Decisão — Conta existente?</div>
+        <div class="decision-paths">
+          <div class="d-path d-yes"><div class="d-label">✓ Sim</div>Lead associado à conta. Histórico visível ao BDR.</div>
+          <div class="d-path d-no"><div class="d-label">✗ Não</div>Nova conta criada. BDR enriquece os dados da propriedade.</div>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip hi">Regra de domínio</span>
+        <span class="chip hi">Regra de segmento</span>
+        <span class="chip">Round-robin BDR</span>
+        <span class="chip">Notificação &lt; 1h</span>
+      </div>
+    </div>
+
+    <div class="j-step">
+      <div class="j-step-num" style="color:var(--es-cyan)">Passo 03 · Prospectando</div>
+      <div class="j-step-title">Cadência de Contato & Qualificação SPICED</div>
+      <div class="j-step-body">BDR inicia sequência multicanal (e-mail, ligação, WhatsApp, LinkedIn). Cada toque registrado no histórico. Campos SPICED preenchidos progressivamente. Decisor (TI / GM / Diretor) identificado.</div>
+      <div class="decision">
+        <div class="decision-label">⬡ Decisão — Respondeu à cadência?</div>
+        <div class="decision-paths">
+          <div class="d-path d-yes"><div class="d-label">✓ Respondeu</div>Avança para Engajando. Reunião de discovery agendada.</div>
+          <div class="d-path d-no"><div class="d-label">✗ Sem resposta</div>Após N tentativas → Reciclado. Entra em nurture automático.</div>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip">E-mail sequência</span>
+        <span class="chip">WhatsApp</span>
+        <span class="chip">Ligação registrada</span>
+        <span class="chip hi">Histórico no CRM</span>
+        <span class="chip">SLA 48h</span>
+      </div>
+    </div>
+
+    <div class="j-step">
+      <div class="j-step-num" style="color:var(--es-green)">Passo 04 · Engajando</div>
+      <div class="j-step-title">Discovery & Criação da Oportunidade</div>
+      <div class="j-step-body">Reunião de discovery realizada e documentada. Oportunidade criada dentro da conta com produtos de interesse, valor estimado e data de fechamento. Dor, impacto e evento crítico documentados.</div>
+      <div class="chips">
+        <span class="chip hi2">Opp criada na conta</span>
+        <span class="chip hi2">Produtos mapeados</span>
+        <span class="chip">Ata da reunião</span>
+        <span class="chip">Pain documentado</span>
+        <span class="chip">Champion mapeado</span>
+        <span class="chip">Evento crítico</span>
+      </div>
+    </div>
+
+    <div class="j-step">
+      <div class="j-step-num" style="color:var(--es-amber)">Passo 05 · Proposta</div>
+      <div class="j-step-title">Elaboração & Aprovação da Proposta Comercial</div>
+      <div class="j-step-body">AE monta proposta com os SKUs do livro de preços (Portal PMS, AccessCenter, eSolution Pay, etc.). Se desconto acima do threshold, fluxo de aprovação é acionado. Proposta gerada em PDF e enviada ao cliente.</div>
+      <div class="decision">
+        <div class="decision-label">⬡ Decisão — Desconto solicitado?</div>
+        <div class="decision-paths">
+          <div class="d-path d-yes"><div class="d-label">✓ Com desconto</div>Fila de aprovação. Manager notificado. Proposta bloqueada até aprovação.</div>
+          <div class="d-path d-no"><div class="d-label">✗ Sem desconto</div>Aprovação automática. Segue direto para envio ao cliente.</div>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip hi">Livro de preços</span>
+        <span class="chip hi">SKU + qtde + prazo</span>
+        <span class="chip">PDF gerado</span>
+        <span class="chip">Versão controlada</span>
+        <span class="chip">Validade 30 dias</span>
+      </div>
+    </div>
+
+    <div class="j-step">
+      <div class="j-step-num" style="color:var(--gold)">Passo 06 · Fechamento</div>
+      <div class="j-step-title">Contrato, Implantação & Pós-Venda Automático</div>
+      <div class="j-step-body">Cliente aceita proposta. Contrato gerado automaticamente. Assinatura eletrônica via DocuSign/Clicksign. Ao assinar: opp de renovação criada, time de implantação notificado, handover documentado.</div>
+      <div class="chips">
+        <span class="chip hi">Contrato auto-gerado</span>
+        <span class="chip hi">Opp renovação criada</span>
+        <span class="chip">Passagem para Implantação</span>
+        <span class="chip">Onboarding iniciado</span>
+        <span class="chip">Upsell opp disponível</span>
+        <span class="chip hi2">Stage: Convertido</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- =====================
+     VIEW 4: COMMERCIAL
+===================== -->
+<div class="view" id="view-commercial">
+
+  <div class="sec-head">
+    <span class="sec-tag">04</span>
+    <span class="sec-title">Proposta Comercial, SKUs & Fluxo de Aprovação</span>
+  </div>
+
+  <div class="comm-grid" style="margin-bottom:20px">
+
+    <div class="comm-card">
+      <div class="comm-head" style="background:rgba(245,166,35,0.06);border-color:rgba(245,166,35,0.2)">
+        📑 Criação da Proposta
+      </div>
+      <div class="comm-body">
+        <div class="flow-step">
+          <div class="flow-n" style="background:rgba(245,166,35,0.12);color:var(--es-amber);border:1px solid rgba(245,166,35,0.3)">1</div>
+          <div class="flow-c"><div class="f-title">Vincular à Oportunidade</div><div class="f-detail">Proposta sempre ligada a uma opp ativa. Herda conta, segmento, contatos e produtos de interesse.</div></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-n" style="background:rgba(245,166,35,0.12);color:var(--es-amber);border:1px solid rgba(245,166,35,0.3)">2</div>
+          <div class="flow-c"><div class="f-title">Selecionar SKUs do Livro de Preços</div><div class="f-detail">AE escolhe produto(s), nº de UHs/licenças e prazo. Preço tabela puxado automaticamente.</div></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-n" style="background:rgba(245,166,35,0.12);color:var(--es-amber);border:1px solid rgba(245,166,35,0.3)">3</div>
+          <div class="flow-c"><div class="f-title">Aplicar Desconto (se necessário)</div><div class="f-detail">% desconto inserido. Sistema calcula valor líquido e verifica se aciona fluxo de aprovação.</div></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-n" style="background:rgba(245,166,35,0.12);color:var(--es-amber);border:1px solid rgba(245,166,35,0.3)">4</div>
+          <div class="flow-c"><div class="f-title">Gerar PDF da Proposta</div><div class="f-detail">Template preenchido automaticamente. Link enviado ao cliente. Versão salva e versionada no CRM.</div></div>
+        </div>
+        <div class="flow-step" style="margin-bottom:0">
+          <div class="flow-n" style="background:rgba(245,166,35,0.12);color:var(--es-amber);border:1px solid rgba(245,166,35,0.3)">5</div>
+          <div class="flow-c"><div class="f-title">Registrar Retorno do Cliente</div><div class="f-detail">Aceite → gera contrato. Negociação → nova versão. Recusa → motivo registrado, opp como perdida.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comm-card">
+      <div class="comm-head" style="background:rgba(6,214,245,0.06);border-color:rgba(6,214,245,0.2)">
+        🏷️ Livro de Preços — SKUs eSolution
+      </div>
+      <div class="comm-body">
+        <table class="sku-tbl">
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Tipo</th>
+              <th>Unidade</th>
+              <th>Threshold desc.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="prod-name">Portal (PMS)</td>
+              <td style="color:var(--text2)">Core</td>
+              <td style="color:var(--text2)">por UH / mês</td>
+              <td><span class="threshold t-med">≥ 15% → aprova</span></td>
+            </tr>
+            <tr>
+              <td class="prod-name">AccessCenter (ERP)</td>
+              <td style="color:var(--text2)">Core</td>
+              <td style="color:var(--text2)">por propriedade</td>
+              <td><span class="threshold t-med">≥ 15% → aprova</span></td>
+            </tr>
+            <tr>
+              <td class="prod-name">eSolution Pay</td>
+              <td style="color:var(--text2)">Pagamentos</td>
+              <td style="color:var(--text2)">% transação / fixo</td>
+              <td><span class="threshold t-high">Qualquer desc.</span></td>
+            </tr>
+            <tr>
+              <td class="prod-name">SóFalta.Eu (motor ingresso)</td>
+              <td style="color:var(--text2)">Vendas online</td>
+              <td style="color:var(--text2)">% ticket / setup</td>
+              <td><span class="threshold t-med">≥ 20% → aprova</span></td>
+            </tr>
+            <tr>
+              <td class="prod-name">PDV</td>
+              <td style="color:var(--text2)">Ponto de Venda</td>
+              <td style="color:var(--text2)">por terminal / mês</td>
+              <td><span class="threshold t-low">≥ 10% → aprova</span></td>
+            </tr>
+            <tr>
+              <td class="prod-name">Totem</td>
+              <td style="color:var(--text2)">Hardware+SW</td>
+              <td style="color:var(--text2)">por unidade</td>
+              <td><span class="threshold t-low">≥ 10% → aprova</span></td>
+            </tr>
+            <tr>
+              <td class="prod-name">Portal do Proprietário</td>
+              <td style="color:var(--text2)">Multipropr.</td>
+              <td style="color:var(--text2)">por propriedade</td>
+              <td><span class="threshold t-med">≥ 15% → aprova</span></td>
+            </tr>
+            <tr>
+              <td class="prod-name">Multipropriedade</td>
+              <td style="color:var(--text2)">Multipropr.</td>
+              <td style="color:var(--text2)">por cota / fração</td>
+              <td><span class="threshold t-high">Qualquer desc.</span></td>
+            </tr>
+            <tr>
+              <td class="prod-name">BI</td>
+              <td style="color:var(--text2)">Analytics</td>
+              <td style="color:var(--text2)">por usuário / mês</td>
+              <td><span class="threshold t-low">≥ 10% → aprova</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approval + Contract -->
+  <div class="approval-card">
+    <div class="ap-title">✅ Aprovação de Desconto & Geração Automática de Contrato</div>
+    <div class="ap-flow">
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px">Fluxo de aprovação de desconto</div>
+        <div class="ap-step">
+          <div class="ap-node" style="border-color:var(--es-amber);color:var(--es-amber);background:rgba(245,166,35,0.08)">AE</div>
+          <div class="ap-text"><div class="title">AE solicita desconto</div><div class="detail">Preenche % + justificativa de negócio. Proposta travada para envio.</div></div>
+        </div>
+        <div style="margin-left:14px;width:2px;height:16px;background:var(--border)"></div>
+        <div class="ap-step">
+          <div class="ap-node" style="border-color:var(--es-purple);color:var(--es-purple);background:rgba(139,92,246,0.08)">MG</div>
+          <div class="ap-text"><div class="title">Manager / RevOps é notificado</div><div class="detail">SLA de 24h para decisão. Pode aprovar, recusar ou propor contra-oferta.</div></div>
+        </div>
+        <div class="result-grid">
+          <div class="result-box" style="border-color:rgba(0,200,150,0.3);background:rgba(0,200,150,0.05)">
+            <div class="res-label" style="color:var(--es-green)">✓ Aprovado</div>
+            Proposta liberada. AE notificado. Pode enviar ao cliente.
+          </div>
+          <div class="result-box" style="border-color:rgba(255,61,90,0.3);background:rgba(255,61,90,0.05)">
+            <div class="res-label" style="color:var(--es-red)">✗ Recusado</div>
+            AE notificado com motivo. Pode revisar e reenviar para aprovação.
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px">Geração automática do contrato</div>
+        <div class="flow-step">
+          <div class="flow-n" style="background:rgba(6,214,245,0.08);color:var(--es-cyan);border:1px solid rgba(6,214,245,0.25)">1</div>
+          <div class="flow-c"><div class="f-title">Proposta marcada como "Aceita"</div><div class="f-detail">AE registra aceite no CRM. Trigger dispara geração de contrato.</div></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-n" style="background:rgba(6,214,245,0.08);color:var(--es-cyan);border:1px solid rgba(6,214,245,0.25)">2</div>
+          <div class="flow-c"><div class="f-title">Contrato preenchido automaticamente</div><div class="f-detail">Dados da proposta (produtos, valores, prazo, UHs, partes) preenchem template.</div></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-n" style="background:rgba(6,214,245,0.08);color:var(--es-cyan);border:1px solid rgba(6,214,245,0.25)">3</div>
+          <div class="flow-c"><div class="f-title">Assinatura eletrônica</div><div class="f-detail">Integração DocuSign/Clicksign. Link enviado a todos os signatários.</div></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-n" style="background:rgba(6,214,245,0.08);color:var(--es-cyan);border:1px solid rgba(6,214,245,0.25)">4</div>
+          <div class="flow-c"><div class="f-title">Assinado → Opp de Renovação criada</div><div class="f-detail">Webhook confirma assinatura. Opp de renovação aberta com data = vencimento − 90 dias.</div></div>
+        </div>
+        <div class="flow-step" style="margin-bottom:0">
+          <div class="flow-n" style="background:rgba(6,214,245,0.08);color:var(--es-cyan);border:1px solid rgba(6,214,245,0.25)">5</div>
+          <div class="flow-c"><div class="f-title">Handover para Implantação</div><div class="f-detail">Time de implantação notificado. Kickoff agendado. Handover doc preenchido pelo AE.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- =====================
+     VIEW 5: AUTOMATIONS
+===================== -->
+<div class="view" id="view-automation">
+
+  <div class="sec-head">
+    <span class="sec-tag">05</span>
+    <span class="sec-title">Automações, Rastreabilidade & Oportunidades Derivadas</span>
+  </div>
+
+  <div class="sec-head" style="margin-bottom:12px">
+    <span class="sec-tag">05A</span>
+    <span class="sec-title" style="font-size:15px">Regras de Automação</span>
+  </div>
+
+  <div class="auto-grid">
+
+    <div class="auto-card">
+      <div class="auto-trigger"><span class="trigger-badge tb-when">QUANDO</span><span style="font-size:12px;color:var(--text2)">Lead criado com e-mail corporativo</span></div>
+      <div class="auto-title">Associação Automática a Conta</div>
+      <div class="auto-rules">
+        <div class="rule"><span class="rule-icon">⚡</span>Extrai domínio do e-mail</div>
+        <div class="rule"><span class="rule-icon">🔍</span>Busca conta com domínio correspondente</div>
+        <div class="rule"><span class="rule-icon">✓</span>Se encontrado → associa lead à conta existente</div>
+        <div class="rule"><span class="rule-icon">+</span>Se não → cria nova conta com dados do lead</div>
+        <div class="rule"><span class="rule-icon">🔔</span>Notifica BDR do território em até 1h</div>
+      </div>
+    </div>
+
+    <div class="auto-card">
+      <div class="auto-trigger"><span class="trigger-badge tb-when">QUANDO</span><span style="font-size:12px;color:var(--text2)">Lead não contatado em 48h</span></div>
+      <div class="auto-title">SLA de Primeiro Contato</div>
+      <div class="auto-rules">
+        <div class="rule"><span class="rule-icon">⏱</span>Timer de 48h inicia na criação do lead</div>
+        <div class="rule"><span class="rule-icon">🔔</span>Alerta ao BDR em 24h (aviso)</div>
+        <div class="rule"><span class="rule-icon">🚨</span>Alerta ao Manager em 48h (SLA breach)</div>
+        <div class="rule"><span class="rule-icon">📊</span>SLA breach registrado para relatório</div>
+      </div>
+    </div>
+
+    <div class="auto-card">
+      <div class="auto-trigger"><span class="trigger-badge tb-when">QUANDO</span><span style="font-size:12px;color:var(--text2)">Lead em Prospectando sem atividade por N dias</span></div>
+      <div class="auto-title">Auto-reciclagem por Inatividade</div>
+      <div class="auto-rules">
+        <div class="rule"><span class="rule-icon">⚙</span>N = 21 dias configurável por segmento</div>
+        <div class="rule"><span class="rule-icon">🔄</span>Move automaticamente para Reciclado</div>
+        <div class="rule"><span class="rule-icon">📝</span>Registra motivo: "Sem resposta — auto"</div>
+        <div class="rule"><span class="rule-icon">📧</span>Entra em sequência de nurture</div>
+        <div class="rule"><span class="rule-icon">📅</span>Cria tarefa de reativação em 60 dias</div>
+      </div>
+    </div>
+
+    <div class="auto-card">
+      <div class="auto-trigger"><span class="trigger-badge tb-then">QUANDO</span><span style="font-size:12px;color:var(--text2)">Proposta com desconto acima do threshold</span></div>
+      <div class="auto-title">Fluxo de Aprovação de Desconto</div>
+      <div class="auto-rules">
+        <div class="rule"><span class="rule-icon">🔒</span>Proposta bloqueada para envio ao cliente</div>
+        <div class="rule"><span class="rule-icon">📩</span>Notificação ao Manager / RevOps</div>
+        <div class="rule"><span class="rule-icon">⏱</span>SLA de 24h para decisão</div>
+        <div class="rule"><span class="rule-icon">✓</span>Aprovado → proposta liberada, AE notificado</div>
+        <div class="rule"><span class="rule-icon">✗</span>Recusado → AE notificado com justificativa</div>
+      </div>
+    </div>
+
+    <div class="auto-card">
+      <div class="auto-trigger"><span class="trigger-badge tb-then">QUANDO</span><span style="font-size:12px;color:var(--text2)">Contrato marcado como assinado</span></div>
+      <div class="auto-title">Opp de Renovação & Handover</div>
+      <div class="auto-rules">
+        <div class="rule"><span class="rule-icon">🎯</span>Opp de renovação criada (tipo = Renovação)</div>
+        <div class="rule"><span class="rule-icon">📅</span>Data fechamento = vencimento − 90 dias</div>
+        <div class="rule"><span class="rule-icon">💰</span>Valor = MRR/ARR do contrato atual</div>
+        <div class="rule"><span class="rule-icon">👤</span>AM da conta designado como responsável</div>
+        <div class="rule"><span class="rule-icon">🔔</span>Lembretes automáticos a 120 e 60 dias</div>
+        <div class="rule"><span class="rule-icon">📋</span>Implantação notificada para kickoff</div>
+      </div>
+    </div>
+
+    <div class="auto-card">
+      <div class="auto-trigger"><span class="trigger-badge tb-if">SE</span><span style="font-size:12px;color:var(--text2)">Conta ativa com oportunidade de expansão</span></div>
+      <div class="auto-title">Upsell, Cross-sell & Downsell</div>
+      <div class="auto-rules">
+        <div class="rule"><span class="rule-icon">⬆</span>Upsell: cliente usa só Portal → oferecer AccessCenter + BI</div>
+        <div class="rule"><span class="rule-icon">🔀</span>Cross-sell: hotel com PMS → oferecer SóFalta.Eu / PDV</div>
+        <div class="rule"><span class="rule-icon">🏗</span>Upsell: nova propriedade do cliente detectada</div>
+        <div class="rule"><span class="rule-icon">⬇</span>Downsell: baixo uso → AM notificado preventivamente</div>
+        <div class="rule"><span class="rule-icon">🎯</span>AM cria opp manualmente: tipo = Upsell/Cross/Down</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Tracking -->
+  <div class="sec-head" style="margin-bottom:12px;margin-top:8px">
+    <span class="sec-tag">05B</span>
+    <span class="sec-title" style="font-size:15px">Rastreabilidade de Campanhas & Atribuição</span>
+  </div>
+
+  <table class="track-tbl">
+    <thead>
+      <tr>
+        <th>Campo</th>
+        <th>Captura</th>
+        <th>Uso no CRM</th>
+        <th>Relatório gerado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="f">UTM Source</td><td>URL / formulário</td><td>Canal de origem (google, linkedin, evento)</td><td>Pipeline por canal</td></tr>
+      <tr><td class="f">UTM Medium</td><td>URL / formulário</td><td>Mídia (cpc, organic, email, event)</td><td>CPL por mídia</td></tr>
+      <tr><td class="f">UTM Campaign</td><td>URL / formulário</td><td>Liga lead à campanha (ex: fohb-2025)</td><td>ROI por campanha</td></tr>
+      <tr><td class="f">Evento de Origem</td><td>Campo manual / auto</td><td>FOHB, WTM, Equipotel, Indicação, SDR</td><td>Mix de geração de leads</td></tr>
+      <tr><td class="f">Fonte do Lead</td><td>Auto / manual</td><td>Inbound, Outbound, Parceiro, Evento</td><td>Custo por fonte</td></tr>
+      <tr><td class="f">Data de Entrada</td><td>Timestamp auto</td><td>Calcula tempo por stage e ciclo total</td><td>Velocity do funil</td></tr>
+      <tr><td class="f">Primeiro Toque</td><td>Calculado</td><td>Atribuição first-touch à campanha</td><td>Revenue atribuído (marketing)</td></tr>
+      <tr><td class="f">Campanha de Origem</td><td>FK automática</td><td>Rastreia todo pipeline gerado</td><td>Pipeline + ARR por campanha</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Historico -->
+  <div class="sec-head" style="margin-bottom:12px">
+    <span class="sec-tag">05C</span>
+    <span class="sec-title" style="font-size:15px">Histórico de Interações & Log por Entidade</span>
+  </div>
+
+  <div class="auto-grid" style="margin-bottom:20px">
+    <div class="auto-card">
+      <div class="auto-title" style="margin-bottom:12px">📋 Tipos de Registro no Histórico</div>
+      <div class="auto-rules">
+        <div class="rule"><span class="rule-icon">📞</span>Ligação (data, duração, resumo, próximos passos)</div>
+        <div class="rule"><span class="rule-icon">💬</span>WhatsApp / mensagem (registrado manualmente)</div>
+        <div class="rule"><span class="rule-icon">📧</span>E-mail enviado/recebido (thread linkada)</div>
+        <div class="rule"><span class="rule-icon">🗓</span>Reunião (pauta, participantes, ata, follow-up)</div>
+        <div class="rule"><span class="rule-icon">🔒</span>Comentário interno (visível só para o time)</div>
+        <div class="rule"><span class="rule-icon">📁</span>Arquivo enviado (proposta, apresentação)</div>
+        <div class="rule"><span class="rule-icon">🔄</span>Mudança de stage (automático, com timestamp)</div>
+        <div class="rule"><span class="rule-icon">🤖</span>Evento automático (cadência, alerta, SLA)</div>
+      </div>
+    </div>
+    <div class="auto-card">
+      <div class="auto-title" style="margin-bottom:12px">📊 Relatórios & Dashboards</div>
+      <div class="auto-rules">
+        <div class="rule"><span class="rule-icon">📈</span>Pipeline por stage, AE, produto e período</div>
+        <div class="rule"><span class="rule-icon">🎯</span>Win rate por AE, segmento e canal de origem</div>
+        <div class="rule"><span class="rule-icon">⚡</span>Velocidade do ciclo de vendas (dias por stage)</div>
+        <div class="rule"><span class="rule-icon">📣</span>ROI de campanha (eventos, FOHB, WTM)</div>
+        <div class="rule"><span class="rule-icon">💸</span>ARR em risco (renovações vencendo em 90 dias)</div>
+        <div class="rule"><span class="rule-icon">🔄</span>Taxa de reciclagem por motivo e BDR</div>
+        <div class="rule"><span class="rule-icon">📉</span>Forecast ponderado por probabilidade</div>
+        <div class="rule"><span class="rule-icon">🏨</span>Pipeline por tipo de propriedade (hotel/resort/parque)</div>
+      </div>
+    </div>
+    <div class="auto-card">
+      <div class="auto-title" style="margin-bottom:12px">🏨 Especificidades do Segmento Hoteleiro</div>
+      <div class="auto-rules">
+        <div class="rule"><span class="rule-icon">📅</span>Sazonalidade: alertas antes de alta temporada</div>
+        <div class="rule"><span class="rule-icon">🏗</span>Pipeline de inaugurações: opp por nova propriedade</div>
+        <div class="rule"><span class="rule-icon">🔗</span>Conta-mãe: redes com múltiplas propriedades</div>
+        <div class="rule"><span class="rule-icon">👥</span>Múltiplos decisores: TI + GM + Financeiro</div>
+        <div class="rule"><span class="rule-icon">🏢</span>Multipropriedade: opp por fracionamento</div>
+        <div class="rule"><span class="rule-icon">📋</span>Ciclo longo: avg 60–120 dias para enterprise</div>
+        <div class="rule"><span class="rule-icon">🔄</span>Integração: mapear sistemas legados existentes</div>
+        <div class="rule"><span class="rule-icon">🎪</span>Parques: sazonalidade + motor de ingressos</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="impl-note">
+    <strong>💡 Implementação sugerida em 4 fases:</strong>
+    <strong>Fase 1</strong> — Entidades e campos (Conta, Lead, Contato, Oportunidade).
+    <strong>Fase 2</strong> — Funil e stages com critérios de avanço e campos SPICED.
+    <strong>Fase 3</strong> — Livro de preços, proposta e fluxo de aprovação de desconto.
+    <strong>Fase 4</strong> — Automações, rastreamento de campanha, relatórios e integração DocuSign.
+    Este fluxo é compatível com <strong>HubSpot CRM</strong> (recomendado para este perfil), Pipedrive ou Salesforce. Os campos marcados com <span style="color:var(--es-cyan)">●</span> são obrigatórios no formulário de criação de cada entidade.
+  </div>
+
+</div>
+
+<script>
+  function show(id) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    document.getElementById('view-' + id).classList.add('active');
+  }
+</script>
+</body>
+</html>
